@@ -59,7 +59,14 @@ public sealed class RabbitMqOrderConsumer(
             "Начат приём заказов из очереди {QueueName}",
             _queueName);
 
-        await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
+        try
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            logger.LogInformation("Приём заказов из очереди {QueueName} остановлен", _queueName);
+        }
     }
 
     /// <summary>

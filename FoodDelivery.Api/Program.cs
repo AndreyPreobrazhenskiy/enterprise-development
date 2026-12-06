@@ -4,6 +4,7 @@ using FoodDelivery.Domain.Entities;
 using FoodDelivery.Domain.Repositories;
 using FoodDelivery.Infrastructure.EfCore;
 using FoodDelivery.Infrastructure.EfCore.Repositories;
+using FoodDelivery.Infrastructure.RabbitMq;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -12,6 +13,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<FoodDeliveryDbContext>("fooddeliverydb");
+builder.AddRabbitMQClient("fooddelivery-rabbitmq");
+builder.Services.AddHostedService<RabbitMqOrderConsumer>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
