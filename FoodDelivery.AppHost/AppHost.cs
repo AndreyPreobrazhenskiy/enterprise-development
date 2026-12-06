@@ -35,6 +35,9 @@ builder.AddProject<Projects.FoodDelivery_Generator_RabbitMq>(
         "fooddelivery-generator",
         launchProfileName: null)
     .WithHttpEndpoint()
+    .WithEnvironment(
+    "ASPNETCORE_HOSTINGSTARTUPEXCLUDEASSEMBLIES",
+    "Microsoft.WebTools.ApiEndpointDiscovery")
     .WithReference(rabbitMq)
     .WaitFor(rabbitMq)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)

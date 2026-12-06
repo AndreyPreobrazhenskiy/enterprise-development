@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - lab3
+      - lab4
 
   pull_request:
     branches:
@@ -31,4 +31,4 @@ jobs:
         run: dotnet build FoodDelivery.slnx --no-restore
 
       - name: Run tests
-        run: dotnet test FoodDelivery.slnx --no-restore --configuration Release
+        run: dotnet test --solution FoodDelivery.slnx --no-restore --configuration Release

@@ -1,6 +1,8 @@
 using FoodDelivery.Generator;
 using FoodDelivery.Generator.RabbitMq;
 
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
