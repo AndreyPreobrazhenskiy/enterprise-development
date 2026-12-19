@@ -2,16 +2,20 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 const string rabbitMqResourceName = "fooddelivery-rabbitmq";
 const string queueName = "fooddelivery.orders";
-const string connectRetryKey = "Aspire__RabbitMQ__Client__MaxConnectRetryCount";
+const string connectRetryKey =
+    "Aspire__RabbitMQ__Client__MaxConnectRetryCount";
+
 const string connectRetryCount = "5";
 
 var postgres = builder.AddPostgres("postgres");
+
 var foodDeliveryDb = postgres.AddDatabase("fooddeliverydb");
 
 var rabbitMq = builder.AddRabbitMQ(rabbitMqResourceName)
     .WithManagementPlugin();
 
-builder.AddProject<Projects.FoodDelivery_Api>("fooddelivery-api")
+var api = builder.AddProject<Projects.FoodDelivery_Api>(
+        "fooddelivery-api")
     .WithEndpoint("http", endpoint =>
     {
         endpoint.IsProxied = false;
@@ -36,11 +40,13 @@ builder.AddProject<Projects.FoodDelivery_Generator_RabbitMq>(
         launchProfileName: null)
     .WithHttpEndpoint()
     .WithEnvironment(
-    "ASPNETCORE_HOSTINGSTARTUPEXCLUDEASSEMBLIES",
-    "Microsoft.WebTools.ApiEndpointDiscovery")
+        "ASPNETCORE_HOSTINGSTARTUPEXCLUDEASSEMBLIES",
+        "Microsoft.WebTools.ApiEndpointDiscovery")
     .WithReference(rabbitMq)
     .WaitFor(rabbitMq)
-    .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
+    .WithEnvironment(
+        "ASPNETCORE_ENVIRONMENT",
+        builder.Environment.EnvironmentName)
     .WithEnvironment("RabbitMQ__QueueName", queueName)
     .WithEnvironment("RabbitMQ__ExchangeName", "fooddelivery")
     .WithEnvironment("RabbitMQ__RoutingKey", "orders.generated")
@@ -52,5 +58,16 @@ builder.AddProject<Projects.FoodDelivery_Generator_RabbitMq>(
     .WithEnvironment("Generator__RestaurantId", "1")
     .WithEnvironment("Generator__DishIds__0", "1")
     .WithEnvironment("Generator__DishIds__1", "2");
+
+builder.AddProject<Projects.FoodDelivery_Web>(
+        "fooddelivery-web",
+        launchProfileName: null)
+    .WithHttpsEndpoint()
+    .WithReference(api)
+    .WaitFor(api)
+    .WithEnvironment("ApiBaseUrl", api.GetEndpoint("https"))
+    .WithEnvironment(
+        "ASPNETCORE_ENVIRONMENT",
+        builder.Environment.EnvironmentName);
 
 builder.Build().Run();

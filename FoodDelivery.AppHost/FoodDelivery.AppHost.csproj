@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FoodDelivery.Api\FoodDelivery.Api.csproj" />
     <ProjectReference Include="..\FoodDelivery.Generator.RabbitMq\FoodDelivery.Generator.RabbitMq.csproj" />
+    <ProjectReference Include="..\Web\FoodDelivery.Web\FoodDelivery.Web.csproj" />
   </ItemGroup>
 
 </Project>
