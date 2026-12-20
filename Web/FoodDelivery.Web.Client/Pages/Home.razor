@@ -1,7 +1,238 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>FoodDelivery | Заказы</PageTitle>
 
-<h1>Hello, world!</h1>
+@* Главная страница управления заказами *@
 
-Welcome to your new app.
+<div class="application">
+
+    <header class="topbar">
+        <div class="topbar-content">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true"></span>
+                <span>FoodDelivery</span>
+            </div>
+
+            <span class="navigation-label">
+                Управление заказами
+            </span>
+        </div>
+    </header>
+
+    <main class="content">
+
+        <div class="page-header">
+            <div>
+                <h1>Заказы</h1>
+
+                <p class="subtitle">
+                    Просмотр заказов и управление доставкой
+                </p>
+            </div>
+
+            <button class="button button-primary"
+                    @onclick="LoadAsync"
+                    disabled="@_isLoading">
+
+                @(_isLoading ? "Загрузка..." : "Обновить")
+
+            </button>
+        </div>
+
+        @if (_error is not null)
+        {
+            <div class="alert alert-error" role="alert">
+                @_error
+            </div>
+        }
+
+        @if (_message is not null)
+        {
+            <div class="alert alert-success" role="status">
+                @_message
+            </div>
+        }
+
+        <section class="toolbar">
+
+            <input class="search-input"
+                   type="search"
+                   placeholder="Поиск по номеру, покупателю или ресторану"
+                   aria-label="Поиск заказов"
+                   @bind="_search"
+                   @bind:event="oninput" />
+
+            <label class="filter">
+                <input type="checkbox"
+                       @bind="_onlyNotDelivered"
+                       @bind:after="LoadAsync"
+                       disabled="@_isLoading" />
+
+                Только недоставленные
+            </label>
+
+        </section>
+
+        @if (_data is null && _isLoading)
+        {
+            <div class="empty-state" role="status">
+                Загружаем заказы...
+            </div>
+        }
+        else if (_data is not null)
+        {
+            var orders = FilteredOrders;
+
+            <section class="statistics">
+
+                <div class="stat-card">
+                    <span>Заказов в выборке</span>
+                    <strong>@orders.Count</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Доставлено</span>
+                    <strong class="green">
+                        @orders.Count(order => order.DeliveredAt is not null)
+                    </strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Ожидают доставки</span>
+                    <strong class="orange">
+                        @orders.Count(order => order.DeliveredAt is null)
+                    </strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Общая стоимость</span>
+                    <strong>
+                        @orders.Sum(order => order.TotalAmount).ToString("N2") ₽
+                    </strong>
+                </div>
+
+            </section>
+
+            @if (orders.Count == 0)
+            {
+                <div class="empty-state">
+                    Заказы не найдены
+                </div>
+            }
+            else
+            {
+                <section class="table-container">
+
+                    <table class="orders-table">
+
+                        <thead>
+                            <tr>
+                                <th>Заказ</th>
+                                <th>Покупатель</th>
+                                <th>Ресторан</th>
+                                <th>Дата создания</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var order in orders)
+                            {
+                                <tr @key="order.Id">
+
+                                    <td>
+                                        <strong>№@order.Id</strong>
+
+                                        <details class="order-details">
+
+                                            <summary>Состав</summary>
+
+                                            @if (order.Items.Count == 0)
+                                            {
+                                                <div class="item">
+                                                    Нет позиций
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                @foreach (var item in order.Items)
+                                                {
+                                                    <div class="item">
+                                                        @GetDishName(item.DishId)
+                                                        × @item.Quantity
+                                                    </div>
+                                                }
+                                            }
+
+                                        </details>
+                                    </td>
+
+                                    <td>
+                                        @GetCustomerName(order.CustomerId)
+                                    </td>
+
+                                    <td>
+                                        @GetRestaurantName(order.RestaurantId)
+                                    </td>
+
+                                    <td>
+                                        @order.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                    </td>
+
+                                    <td class="price">
+                                        @order.TotalAmount.ToString("N2") ₽
+                                    </td>
+
+                                    <td>
+                                        @if (order.DeliveredAt is { } deliveredAt)
+                                        {
+                                            <span class="badge delivered">
+                                                Доставлен
+                                            </span>
+
+                                            <div class="delivery-date">
+                                                @deliveredAt.ToString("dd.MM.yyyy HH:mm")
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge pending">
+                                                В доставке
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (order.DeliveredAt is null)
+                                        {
+                                            <button class="button button-secondary"
+                                                    @onclick="() => DeliverAsync(order)"
+                                                    disabled="@_isLoading">
+                                                Доставлен
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="completed">
+                                                Выполнено
+                                            </span>
+                                        }
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </section>
+            }
+        }
+
+    </main>
+
+</div>

@@ -1,0 +1,140 @@
+﻿:root {
+    --background: #f5f7f2;
+    --primary: #176345;
+    --primary-hover: #114932;
+    --border: #dfe6dc;
+}
+
+.brand {
+    gap: 0;
+}
+
+.brand-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    margin-right: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 0;
+    background: url("images/steak.webp") center / 280% auto no-repeat;
+    image-rendering: pixelated;
+    clip-path: polygon( 20% 0, 40% 0, 40% 10%, 50% 10%, 50% 20%, 60% 20%, 60% 30%, 70% 30%, 70% 60%, 80% 60%, 80% 70%, 100% 70%, 100% 90%, 90% 90%, 90% 100%, 70% 100%, 70% 80%, 60% 80%, 60% 70%, 30% 70%, 30% 60%, 20% 60%, 20% 50%, 10% 50%, 10% 40%, 0 40%, 0 20%, 10% 20%, 10% 10%, 20% 10% );
+}
+
+.content {
+    padding-top: 24px;
+}
+
+.page-header {
+    --picnic: url("images/picnic.webp");
+    display: flex;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: clamp(270px, 28vw, 370px);
+    padding: 28px clamp(24px, 3.5vw, 54px);
+    gap: 0;
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(90deg, #0b3127, #103f30 30%, #103f30d9 34%, transparent 48%), #103f30 var(--picnic) right 36% / 70% auto no-repeat;
+}
+
+    .page-header::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        opacity: 0.1;
+        top: -65%;
+        bottom: -65%;
+        left: 16%;
+        right: 42%;
+        pointer-events: none;
+        transform: rotate(19deg);
+        background: radial-gradient(circle, #ffffff35 3px, transparent 4px), radial-gradient(circle, transparent 81px, #ffffff21 82px 83px, transparent 84px), linear-gradient(90deg, transparent calc(50% - 1px), #ffffff21 50%, transparent calc(50% + 1px));
+    }
+
+    .page-header h1 {
+        font-size: clamp(40px, 4vw, 58px);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+    }
+
+    .page-header .subtitle {
+        color: #e2efe5;
+        max-width: min(28vw, 390px);
+        line-height: 1.45;
+    }
+
+    .page-header .button-primary {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 22px;
+        color: #143522;
+        background: #d6f593;
+    }
+
+        .page-header .button-primary::before {
+            content: "↻";
+            margin-right: 9px;
+            font-size: 21px;
+            line-height: 1;
+        }
+
+        .page-header .button-primary:hover {
+            background: #c3ec76;
+        }
+
+@media (max-width: 760px) {
+    .content {
+        padding: 16px;
+    }
+
+    .topbar-content {
+        padding: 12px 16px;
+    }
+
+    .page-header {
+        min-height: clamp(375px, 82vw, 530px);
+        justify-content: flex-end;
+        padding: 22px;
+        margin-bottom: 20px;
+        border-radius: 17px;
+        background: linear-gradient(0deg, #0d392b 0%, #0d392b 32%, #0d392bbd 40%, transparent 55%), #0d392b var(--picnic) center -9vw / max(100%, 320px) auto no-repeat;
+    }
+
+        .page-header::before {
+            display: none;
+        }
+
+        .page-header h1 {
+            font-size: 34px;
+        }
+
+        .page-header .subtitle {
+            max-width: none;
+            font-size: 14px;
+        }
+
+        .page-header .button-primary {
+            margin-top: 16px;
+        }
+
+    .toolbar {
+        gap: 14px;
+    }
+
+    .statistics {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+        .stat-card strong {
+            font-size: clamp(16px, 5vw, 20px);
+        }
+}
